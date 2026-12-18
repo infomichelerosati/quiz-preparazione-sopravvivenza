@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Spirito Indomito</title>
+    <style>
+        /* --- Stile Tattico "Spirito Indomito" --- */
+        
+        /* Font e Sfondo Principale */
+        body, html {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5; /* Sfondo neutro per non cozzare col blog */
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Contenitore Principale del Quiz */
+        #quiz-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: #2a2a2a; /* Sfondo scuro per il quiz */
+            color: #e0e0e0; /* Testo chiaro */
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box; /* Assicura che padding non rompa il layout */
+        }
+
+        /* Schermate */
+        .quiz-screen {
+            text-align: center;
+        }
+
+        /* Nasconde le schermate non attive */
+        .hidden {
+            display: none;
+        }
+
+        /* Titoli */
+        h1, h2 {
+            font-weight: 600;
+            color: #ffffff; /* Testo bianco per i titoli */
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            line-height: 1.3;
+        }
+
+        /* Paragrafi e Testo */
+        p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* --- Pulsanti --- */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 1em;
+            font-weight: 500;
+            text-align: left;
+            color: #ffffff;
+            background-color: #444; /* Grigio scuro per i pulsanti */
+            border: 1px solid #555;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #555;
+            border-color: #777;
+        }
+
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Pulsanti di Controllo (Start, Next, Restart) */
+        .control-btn {
+            background-color: #6B8E23; /* Verde oliva scuro / Tattico */
+            text-align: center;
+            color: #ffffff;
+            font-weight: 700;
+            border: none;
+        }
+        
+        .control-btn:hover:not(:disabled) {
+            background-color: #80a72a; /* Verde più chiaro al hover */
+        }
+
+        /* Stili per Risposte Corrette/Sbagliate */
+        .btn.correct {
+            background-color: #28a745; /* Verde per risposta corretta */
+            color: white;
+            border-color: #28a745;
+        }
+
+        .btn.wrong {
+            background-color: #dc3545; /* Rosso per risposta sbagliata */
+            color: white;
+            border-color: #dc3545;
+        }
+        
+        /* Feedback Testuale (Spiegazione) */
+        #feedback-text {
+            font-size: 1em;
+            font-style: italic;
+            background-color: #333;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 5px solid #6B8E23; /* Bordo verde oliva */
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        /* Contatore Domande */
+        #question-counter {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        /* Risultati Finali */
+        #score-text {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #6B8E23; /* Verde oliva per il punteggio */
+        }
+
+        /* Pulsante Link Blog */
+        .blog-link-btn {
+            display: block;
+            max-width: 800px;
+            margin: 20px auto; /* 20px sopra e sotto, centrato */
+            padding: 12px 20px;
+            background-color: #555; /* Grigio scuro, diverso dai controlli */
+            color: #ffffff;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            font-size: 1.1em;
+            box-sizing: border-box; /* Per coerenza */
+        }
+
+        .blog-link-btn:hover {
+            background-color: #666;
+        }
+
+        /* Disclaimer Text */
+        .disclaimer-text {
+            font-size: 0.9em;
+            color: #bbb; /* Grigio chiaro per il disclaimer */
+            margin-top: 25px; /* Aggiunto margine sopra per distanziarlo dal pulsante */
+            margin-bottom: 0; /* Rimosso margine sotto */
+            line-height: 1.4;
+            background-color: #333; /* Sfondo del riquadro */
+            border: 1px solid #444; /* Bordo del riquadro */
+            padding: 15px; /* Spaziatura interna */
+            border-radius: 6px; /* Angoli arrotondati */
+            text-align: left; /* Allineamento a sinistra dentro il box */
+            animation: pulse-disclaimer 2.5s infinite ease-in-out; /* Animazione pulsante */
+        }
+
+        /* Animazione Pulsante per Disclaimer */
+        @keyframes pulse-disclaimer {
+            0% {
+                opacity: 0.7;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0.7;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Pulsante per tornare al Blog -->
+    <a class="blog-link-btn" href="http://www.spiritoindomito.it" rel="noopener noreferrer" target="_blank">
+        &laquo; Torna agli articoli di Spirito Indomito
+    </a>
+
+    <!-- Contenitore del Quiz -->
+    <div id="quiz-container">
+
+        <!-- 1. Schermata Iniziale -->
+        <div id="start-screen" class="quiz-screen">
+            <h1>Quanto ne sai di Sopravvivenza?</h1>
+            <p>Metti alla prova la tua conoscenza dei protocolli di "Spirito Indomito". Rispondi alle 30 domande basate sugli articoli del blog.</p>
+            
+            <button id="start-button" class="btn control-btn">Inizia il Test</button>
+            
+            <!-- Disclaimer Spostato Sotto il Pulsante e Messo in Riquadro -->
+            <p class="disclaimer-text">
+                <strong>Disclaimer:</strong> Questo test è gratuito, non raccoglie alcun dato personale e non ha scopo di lucro. È stato creato unicamente per la tua valutazione personale.
+            </p>
+            
+        </div>
+
+        <!-- 2. Schermata Domande -->
+        <div id="question-screen" class="quiz-screen hidden">
+            <div id="question-counter">Domanda 1 / 30</div>
+            <h2 id="question-text">Testo della domanda...</h2>
+            <div id="answer-buttons">
+                <!-- I pulsanti delle risposte verranno generati da JS -->
+            </div>
+            <p id="feedback-text" class="hidden">Spiegazione della risposta...</p>
+            <button id="next-button" class="btn control-btn hidden">Prossima Domanda</button>
+        </div>
+
+        <!-- 3. Schermata Risultati -->
+        <div id="result-screen" class="quiz-screen hidden">
+            <h1>Test Completato!</h1>
+            <p>Il tuo punteggio finale è:</p>
+            <h2 id="score-text">0 / 30 (0%)</h2>
+            <p id="result-summary">Commento finale sul risultato.</p>
+            <button id="restart-button" class="btn control-btn">Riprova il Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Database delle Domande ---
+            // Le domande sono prese direttamente dal file quiz che abbiamo generato
+            const questions = [
+                {
+                    "question": "Qual è l'obiettivo principale della tattica \"Grey Man\" (Uomo Grigio)?",
+                    "hint": "Pensa al mimetismo sociale, non a quello fisico o tattico.",
+                    "answerOptions": [
+                        { "text": "Apparire minacciosi per spaventare i pericoli.", "isCorrect": false, "rationale": "Apparire minacciosi attira l'attenzione, l'esatto opposto dell'obiettivo." },
+                        { "text": "Essere completamente invisibili agli occhi altrui.", "isCorrect": false, "rationale": "L'invisibilità fisica non è realistica; l'obiettivo è essere psicologicamente \"invisibili\"." },
+                        { "text": "Essere non memorabili e confondersi con l'ambiente sociale.", "isCorrect": true, "rationale": "Esatto, lo scopo è passare inosservati non attirando attenzione, né positiva né negativa." },
+                        { "text": "Indossare abiti mimetici per nascondersi fisicamente.", "isCorrect": false, "rationale": "Il mimetismo militare in città attira l'attenzione ed è controproducente." }
+                    ]
+                },
+                {
+                    "question": "Nel ciclo OODA (Osserva, Orienta, Decidi, Agisci), quale fase è considerata la più cruciale perché contestualizza i dati?",
+                    "hint": "Quale fase trasforma i dati grezzi in comprensione della situazione?",
+                    "answerOptions": [
+                        { "text": "Osserva", "isCorrect": false, "rationale": "L'osservazione è la raccolta dati, ma non la loro interpretazione." },
+                        { "text": "Orienta", "isCorrect": true, "rationale": "Questa è la fase in cui si dà un senso ai dati raccolti in base al nuovo contesto di crisi." },
+                        { "text": "Decidi", "isCorrect": false, "rationale": "La decisione avviene *dopo* aver capito la situazione (orientamento)." },
+                        { "text": "Agisci", "isCorrect": false, "rationale": "L'azione è il risultato finale del ciclo, non la fase di analisi." }
+                    ]
+                },
+                {
+                    "question": "Qual è uno dei primi compiti di un leader in una crisi, secondo il protocollo operativo?",
+                    "hint": "Il nemico più immediato non è fuori, ma dentro il gruppo: l'emotività.",
+                    "answerOptions": [
+                        { "text": "Distribuire immediatamente le armi a tutti.", "isCorrect": false, "rationale": "Questa azione potrebbe aumentare il caos se il panico non è gestito." },
+                        { "text": "Fare un inventario dettagliato di tutto il cibo.", "isCorrect": false, "rationale": "L'inventario è importante, ma la gestione del panico ha la priorità assoluta." },
+                        { "text": "Sopprimere il caos e gestire il panico nel nucleo familiare.", "isCorrect": true, "rationale": "La calma autorevole e la gestione del panico sono fondamentali per poter eseguire qualsiasi altro protocollo." },
+                        { "text": "Uscire per una missione di ricognizione.", "isCorrect": false, "rationale": "Uscire immediatamente è pericoloso e inutile se il nucleo interno non è stabile." }
+                    ]
+                },
+                {
+                    "question": "La \"Respirazione Tattica\" (Box Breathing) è una tecnica per:",
+                    "hint": "È una tecnica usata dagli operatori delle forze speciali per riprendere il controllo.",
+                    "answerOptions": [
+                        { "text": "Purificare l'acqua rapidamente.", "isCorrect": false, "rationale": "Questa è una tecnica fisiologica, non di purificazione." },
+                        { "text": "Mantenere il silenzio assoluto.", "isCorrect": false, "rationale": "Sebbene aiuti a calmarsi, il suo scopo primario è fisiologico." },
+                        { "text": "Calmare il sistema nervoso sotto stress.", "isCorrect": true, "rationale": "La cadenza 4-4-4-4 aiuta a resettare la risposta \"attacco o fuga\"." },
+                        { "text": "Comunicare in codice con la propria famiglia.", "isCorrect": false, "rationale": "Si tratta di una tecnica di autocontrollo individuale." }
+                    ]
+                },
+                {
+                    "question": "Qual è la differenza fondamentale tra \"occultamento\" e \"copertura\"?",
+                    "hint": "Pensa a cosa può fare un cespuglio rispetto a un muro di mattoni.",
+                    "answerOptions": [
+                        { "text": "L'occultamento è per la città, la copertura per la natura.", "isCorrect": false, "rationale": "Entrambi i concetti si applicano a qualsiasi ambiente." },
+                        { "text": "L'occultamento nasconde alla vista, la copertura protegge dai proiettili.", "isCorrect": true, "rationale": "Un cespuglio offre occultamento, un muro di cemento offre copertura." },
+                        { "text": "L'occultamento è una tecnica passiva, la copertura è attiva.", "isCorrect": false, "rationale": "Entrambi sono elementi ambientali che si usano strategicamente." },
+                        { "text": "Non c'è nessuna differenza, sono sinonimi.", "isCorrect": false, "rationale": "Hanno funzioni tattiche molto diverse e specifiche." }
+                    ]
+                },
+                {
+                    "question": "Nel contro-tracciamento digitale, una \"Gabbia di Faraday\" serve a:",
+                    "hint": "Il suo scopo è impedire la comunicazione del dispositivo con la rete.",
+                    "answerOptions": [
+                        { "text": "Ricaricare lo smartphone con l'energia solare.", "isCorrect": false, "rationale": "Una gabbia di Faraday non produce energia." },
+                        { "text": "Purificare i dati del telefono da eventuali virus.", "isCorrect": false, "rationale": "Non è un software antivirus." },
+                        { "text": "Bloccare tutti i segnali in entrata e in uscita (GPS, Cell, WiFi).", "isCorrect": true, "rationale": "Isola il dispositivo, impedendo che venga localizzato o tracciato." },
+                        { "text": "Amplificare il segnale del telefono in aree rurali.", "isCorrect": false, "rationale": "Fa l'esatto contrario: blocca il segnale." }
+                    ]
+                },
+                {
+                    "question": "Perché uno zaino con sistema MOLLE è sconsigliato per un \"Uomo Grigio\" in città?",
+                    "hint": "Pensa a cosa comunica visivamente quel tipo di equipaggiamento.",
+                    "answerOptions": [
+                        { "text": "È un \"indicatore tattico\" che attira l'attenzione.", "isCorrect": true, "rationale": "Urla \"sono preparato, ho attrezzatura\", rendendoti un bersaglio." },
+                        { "text": "È troppo pesante e scomodo per camminare a lungo.", "isCorrect": false, "rationale": "Il peso dipende da cosa c'è dentro; il problema è l'aspetto." },
+                        { "text": "I sistemi MOLLE non sono resistenti e si rompono facilmente.", "isCorrect": false, "rationale": "Generalmente sono molto robusti, non è questo il problema." },
+                        { "text": "È illegale da indossare in aree urbane.", "isCorrect": false, "rationale": "Non è illegale, ma è tatticamente sconsigliato per il basso profilo." }
+                    ]
+                },
+                {
+                    "question": "Nel contro-tracciamento rurale, quale elemento naturale è il miglior alleato per cancellare tracce e odore?",
+                    "hint": "Cosa può lavare via sia le impronte fisiche che le tracce olfattive?",
+                    "answerOptions": [
+                        { "text": "Il fango denso.", "isCorrect": false, "rationale": "Il fango è il peggior nemico: registra impronte perfette." },
+                        { "text": "Un campo di erba alta.", "isCorrect": false, "rationale": "L'erba schiacciata lascia una traccia evidente (top sign)." },
+                        { "text": "Il letto di un corso d'acqua.", "isCorrect": true, "rationale": "L'acqua corrente lava via le impronte e confonde gli odori per i cani." },
+                        { "text": "La roccia nuda e asciutta.", "isCorrect": false, "rationale": "La roccia è ottima per non lasciare impronte, ma non cancella l'odore." }
+                    ]
+                },
+                {
+                    "question": "L'obiettivo principale dell'Evasione e Fuga (E&F) non è nascondersi, ma...",
+                    "hint": "Pensa alla \"mentalità del fantasma\".",
+                    "answerOptions": [
+                        { "text": "Combattere l'inseguitore e neutralizzarlo.", "isCorrect": false, "rationale": "Combattere è l'ultima risorsa; l'obiettivo è evitare il contatto." },
+                        { "text": "Non esistere agli occhi di chi ti cerca.", "isCorrect": true, "rationale": "Negare l'informazione è il concetto chiave: se non sanno dove sei, non possono prenderti." },
+                        { "text": "Raggiungere il punto di estrazione nel minor tempo possibile.", "isCorrect": false, "rationale": "La velocità è nemica della disciplina e crea tracce; la metodicità è più importante." },
+                        { "text": "Trovare un rifugio e aspettare i soccorsi.", "isCorrect": false, "rationale": "Questo è un atteggiamento passivo da preda, non da operatore." }
+                    ]
+                },
+                {
+                    "question": "Qual è una differenza chiave tra un Bug-Out Bag (BOB) urbano e uno wilderness?",
+                    "hint": "Le sfide di una città (cemento, porte chiuse) sono diverse da quelle di un bosco (freddo, umidità).",
+                    "answerOptions": [
+                        { "text": "Il BOB urbano non ha bisogno di acqua.", "isCorrect": false, "rationale": "L'acqua è fondamentale in qualsiasi scenario." },
+                        { "text": "Il BOB wilderness è sempre molto più leggero.", "isCorrect": false, "rationale": "Spesso è vero il contrario, dovendo contenere un rifugio completo." },
+                        { "text": "Il BOB urbano si concentra su strumenti per ostacoli artificiali (es. piede di porco).", "isCorrect": true, "rationale": "Esatto, le sfide sono diverse: porte, serrature, recinzioni invece che accendere fuochi." },
+                        { "text": "Il BOB wilderness non contiene un kit medico.", "isCorrect": false, "rationale": "Un kit medico è essenziale in entrambi." }
+                    ]
+                },
+                {
+                    "question": "Quale di questi NON è un contenuto essenziale per un Bug-Out Bag urbano?",
+                    "hint": "Pensa a cosa è pratico da trasportare e realmente utile in un ambiente di cemento.",
+                    "answerOptions": [
+                        { "text": "Una mappa cartacea della città.", "isCorrect": false, "rationale": "Fondamentale, i sistemi GPS potrebbero non funzionare." },
+                        { "text": "Un'ascia da boscaiolo di grandi dimensioni.", "isCorrect": true, "rationale": "Troppo pesante, ingombrante e poco utile in città. Un'accetta o un piede di porco sono più indicati." },
+                        { "text": "Un kit di pronto soccorso (IFAK).", "isCorrect": false, "rationale": "Assolutamente essenziale per gestire traumi." },
+                        { "text": "Una radio a manovella per ascoltare notizie.", "isCorrect": false, "rationale": "Utile per la COMSEC (sicurezza delle comunicazioni) e per ricevere informazioni." }
+                    ]
+                },
+                {
+                    "question": "Perché è importante avere contanti (in piccoli tagli) in un BOB?",
+                    "hint": "Cosa succede a bancomat e carte di credito se manca l'elettricità?",
+                    "answerOptions": [
+                        { "text": "Perché sono più leggeri delle monete.", "isCorrect": false, "rationale": "Il peso non è il motivo principale." },
+                        { "text": "Perché i sistemi di pagamento digitali (POS, bancomat) potrebbero non funzionare.", "isCorrect": true, "rationale": "In un collasso delle infrastrutture (elettricità, rete), il contante è l'unica valuta." },
+                        { "text": "Per accendere un fuoco in caso di emergenza.", "isCorrect": false, "rationale": "Sarebbe un uso estremo e uno spreco di una risorsa preziosa." },
+                        { "text": "Per dimostrare la propria identità ai posti di blocco.", "isCorrect": false, "rationale": "A quello servono i documenti, non i contanti." }
+                    ]
+                },
+                {
+                    "question": "Quali sono i \"tre strati\" della difesa domestica (Operazione Fortezza)?",
+                    "hint": "Pensa alla strategia: prima scoraggiare, poi rallentare, infine difendere.",
+                    "answerOptions": [
+                        { "text": "Allarme, Telecamere, Vicini.", "isCorrect": false, "rationale": "Questi sono elementi di sicurezza, ma non la struttura strategica dei 3 strati." },
+                        { "text": "Muri, Porte, Finestre.", "isCorrect": false, "rationale": "Questi sono i punti fisici, non gli strati concettuali della difesa." },
+                        { "text": "Deterrenza, Ritardo, Punto Sicuro.", "isCorrect": true, "rationale": "Esatto: prima scoraggiare, poi rallentare, infine difendere da una posizione di forza." },
+                        { "text": "Cibo, Acqua, Medicinali.", "isCorrect": false, "rationale": "Queste sono le scorte, non gli strati difensivi." }
+                    ]
+                },
+                {
+                    "question": "Qual è lo scopo principale del \"Secondo Strato\" (Ritardo) della difesa domestica?",
+                    "hint": "Le barricate non servono a fermare per sempre, ma a...",
+                    "answerOptions": [
+                        { "text": "Rendere la casa completamente inespugnabile.", "isCorrect": false, "rationale": "L'inespugnabilità totale è quasi impossibile; l'obiettivo è un altro." },
+                        { "text": "Nascondere le scorte di cibo.", "isCorrect": false, "rationale": "Questo fa parte della deterrenza o della gestione interna, non del ritardo." },
+                        { "text": "Guadagnare tempo e generare rumore.", "isCorrect": true, "rationale": "Le barricate servono a rallentare l'intruso e ad avvisarti della sua presenza." },
+                        { "text": "Comunicare con l'esterno per chiedere aiuto.", "isCorrect": false, "rationale": "Questo riguarda le comunicazioni, non il ritardo di un intruso." }
+                    ]
+                },
+                {
+                    "question": "Un trucco psicologico di \"Deterrenza\" (Primo Strato) menzionato nel blog è:",
+                    "hint": "Come puoi far sembrare la tua casa un bersaglio già colpito e non proficuo?",
+                    "answerOptions": [
+                        { "text": "Mettere luci natalizie molto forti per accecare.", "isCorrect": false, "rationale": "Le luci forti comunicano \"c'è elettricità, c'è qualcuno\", attirando l'attenzione." },
+                        { "text": "Rendere un accesso secondario visibilmente danneggiato dall'interno.", "isCorrect": true, "rationale": "Questo comunica \"casa già saccheggiata\", scoraggiando nuovi intrusi." },
+                        { "text": "Mettere un cartello \"Attenti al cane\" finto.", "isCorrect": false, "rationale": "Questo è un classico trucco di deterrenza, ma quello specifico del blog è un altro." },
+                        { "text": "Mostrare deliberatamente un'arma dalla finestra.", "isCorrect": false, "rationale": "Questo comunica \"qui c'è qualcosa da difendere\" e può invitare a uno scontro." }
+                    ]
+                },
+                {
+                    "question": "Cosa si intende in tattica con \"imbuto fatale\" (fatal funnel)?",
+                    "hint": "Pensa a un punto stretto dove un intruso è costretto a passare.",
+                    "answerOptions": [
+                        { "text": "Un tipo di trappola per animali.", "isCorrect": false, "rationale": "È un termine tattico di combattimento, non di caccia." },
+                        { "text": "Un punto di passaggio obbligato (porta, corridoio) dove la minaccia è canalizzata.", "isCorrect": true, "rationale": "Esatto, è un punto dove l'intruso è vulnerabile e il difensore ha un vantaggio." },
+                        { "text": "Un metodo per filtrare l'acqua piovana.", "isCorrect": false, "rationale": "Non ha a che fare con la purificazione dell'acqua." },
+                        { "text": "Un modo per gestire il panico della folla.", "isCorrect": false, "rationale": "Non si riferisce alla psicologia, ma alla geometria del combattimento." }
+                    ]
+                },
+                {
+                    "question": "Qual è una caratteristica chiave della \"Stanza Sicura\" (Safe Room)?",
+                    "hint": "Pensa a cosa rende una stanza più facile da difendere.",
+                    "answerOptions": [
+                        { "text": "Avere molte finestre per controllare l'esterno.", "isCorrect": false, "rationale": "Le finestre sono punti deboli; la safe room dovrebbe averne poche o nessuna." },
+                        { "text": "Essere posizionata al piano terra, vicino all'uscita.", "isCorrect": false, "rationale": "Solitamente si preferisce una camera interna, lontana dagli accessi principali." },
+                        { "text": "Essere una camera interna con una sola porta solida.", "isCorrect": true, "rationale": "Un solo punto di accesso la rende più facile da difendere e barricare." },
+                        { "text": "Contenere solo le armi e le munizioni.", "isCorrect": false, "rationale": "Deve contenere le persone e le risorse vitali (acqua, medico), non solo le armi." }
+                    ]
+                },
+                {
+                    "question": "Qual è una riserva critica d'acqua potabile (50-200 litri) spesso dimenticata in casa?",
+                    "hint": "Dove viene immagazzinata l'acqua calda sanitaria in casa tua?",
+                    "answerOptions": [
+                        { "text": "I tubi del sistema di riscaldamento.", "isCorrect": false, "rationale": "L'acqua nei radiatori spesso contiene agenti chimici e non è potabile." },
+                        { "text": "La piscina gonfiabile in giardino.", "isCorrect": false, "rationale": "L'acqua stagnante e non trattata di una piscina non è una fonte sicura." },
+                        { "text": "L'acquario dei pesci.", "isCorrect": false, "rationale": "Contiene batteri e rifiuti organici, non è sicura." },
+                        { "text": "Lo scaldabagno (boiler).", "isCorrect": true, "rationale": "Contiene una grande quantità di acqua che è la stessa della rete idrica, quindi potabile (previo trattamento)." }
+                    ]
+                },
+                {
+                    "question": "L'acqua contenuta nella vaschetta (cassetta) di scarico del WC è considerata:",
+                    "hint": "Pensa all'acqua che riempie la vaschetta, non a quella che sta nel water.",
+                    "answerOptions": [
+                        { "text": "Totalmente non potabile e velenosa.", "isCorrect": false, "rationale": "A meno che non si usino pastiglie chimiche blu, l'acqua nella vaschetta è la stessa che entra nel rubinetto." },
+                        { "text": "Potabile solo dopo un doppio processo di distillazione.", "isCorrect": false, "rationale": "Un trattamento eccessivo; la bollitura è sufficiente." },
+                        { "text": "Un'ultima risorsa, generalmente pulita (se non contaminata da prodotti chimici).", "isCorrect": true, "rationale": "Esatto, l'acqua nella vaschetta (non nel water!) è un'opzione di riserva." },
+                        { "text": "Buona solo per l'igiene e per lavare.", "isCorrect": false, "rationale": "Può essere resa potabile, rendendola più preziosa dell'acqua della vasca da bagno." }
+                    ]
+                },
+                {
+                    "question": "Quante gocce di candeggina non profumata (ipoclorito di sodio) servono circa per purificare un litro d'acqua?",
+                    "hint": "È una quantità molto piccola.",
+                    "answerOptions": [
+                        { "text": "2 gocce", "isCorrect": true, "rationale": "Questo è il dosaggio standard raccomandato per acqua relativamente chiara." },
+                        { "text": "10 gocce", "isCorrect": false, "rationale": "Una dose eccessiva che renderebbe l'acqua sgradevole e potenzialmente irritante." },
+                        { "text": "1 goccia ogni 5 litri", "isCorrect": false, "rationale": "Una dose troppo bassa per essere efficace." },
+                        { "text": "Mezzo cucchiaino", "isCorrect": false, "rationale": "Un'overdose pericolosa." }
+                    ]
+                },
+                {
+                    "question": "Nell'inventario strategico, perché risorse come superalcolici, caffè e sale sono considerate \"speciali\"?",
+                    "hint": "Pensa al loro valore psicologico e commerciale in un mondo senza supermercati.",
+                    "answerOptions": [
+                        { "text": "Perché sono le prime risorse a scadere.", "isCorrect": false, "rationale": "Molte di queste (sale, alcol) hanno una durata di conservazione lunghissima." },
+                        { "text": "Perché hanno un alto valore per il morale e come merce di scambio.", "isCorrect": true, "rationale": "Esatto, in uno scenario a lungo termine, questi beni diventano preziose \"valute\" e supporti psicologici." },
+                        { "text": "Perché sono essenziali per il funzionamento della radio.", "isCorrect": false, "rationale": "Non hanno alcuna funzione tecnica." },
+                        { "text": "Perché sono facilmente infiammabili.", "isCorrect": false, "rationale": "Solo l'alcol lo è, ma non è il motivo principale per cui sono considerate \"speciali\"." }
+                    ]
+                },
+                {
+                    "question": "Qual è il metodo di purificazione dell'acqua più sicuro (uccide virus, batteri, parassiti) ma che consuma più carburante?",
+                    "hint": "Pensa a cosa richiede una fonte di calore.",
+                    "answerOptions": [
+                        { "text": "Filtrazione (es. filtro a paglia)", "isCorrect": false, "rationale": "I filtri sono efficienti ma potrebbero non eliminare i virus più piccoli." },
+                        { "text": "Pastiglie potabilizzatrici (Iodio/Cloro)", "isCorrect": false, "rationale": "Metodo chimico efficace, ma non consuma carburante." },
+                        { "text": "Bollitura", "isCorrect": true, "rationale": "Portare l'acqua a ebollizione per almeno un minuto è il metodo più affidabile, ma richiede energia (gas, legna)." },
+                        { "text": "Distillazione solare", "isCorrect": false, "rationale": "Metodo sicuro ma molto lento e dipendente dalle condizioni meteo." }
+                    ]
+                },
+                {
+                    "question": "Qual è la soluzione più efficace proposta per lo smaltimento delle deiezioni umane in assenza di servizi igienici?",
+                    "hint": "Come si possono gestire i rifiuti organici in modo sicuro e controllato per prevenire malattie?",
+                    "answerOptions": [
+                        { "text": "Gettare i rifiuti dalla finestra.", "isCorrect": false, "rationale": "Questo crea un grave rischio sanitario e attira parassiti e attenzioni indesiderate." },
+                        { "text": "Continuare a usare il WC anche senz'acqua.", "isCorrect": false, "rationale": "Questo intasa le tubature e crea un ristagno di liquami estremamente pericoloso." },
+                        { "text": "Il \"compostaggio a secco\" (es. sistema a doppio secchio con segatura).", "isCorrect": true, "rationale": "Isola i patogeni, controlla gli odori ed è un sistema di gestione sostenibile dell'emergenza." },
+                        { "text": "Seppellire i rifiuti nel giardino condominiale.", "isCorrect": false, "rationale": "Può contaminare le falde acquifere ed è difficile da gestire a lungo termine." }
+                    ]
+                },
+                {
+                    "question": "Perché le candele sono considerate un rischio per l'illuminazione di emergenza?",
+                    "hint": "Cosa può succedere se una fiamma libera viene rovesciata nel sonno?",
+                    "answerOptions": [
+                        { "text": "Perché fanno troppa poca luce.", "isCorrect": false, "rationale": "Sebbene la luce sia poca, il rischio principale è un altro." },
+                        { "text": "Per l'elevato rischio di incendio.", "isCorrect": true, "rationale": "Una fiamma libera in un ambiente buio e stressante può facilmente cadere e innescare un incendio." },
+                        { "text": "Perché consumano ossigeno prezioso.", "isCorrect": false, "rationale": "Consumano ossigeno, ma il rischio di incendio è molto più immediato e grave." },
+                        { "text": "Perché attirano gli insetti.", "isCorrect": false, "rationale": "Questo è un fastidio minore rispetto al pericolo principale." }
+                    ]
+                },
+                {
+                    "question": "Nelle missioni di approvvigionamento (RECON), quale fase è considerata la più pericolosa?",
+                    "hint": "Il pericolo aumenta quando la tensione cala e ci si sente \"quasi a casa\".",
+                    "answerOptions": [
+                        { "text": "La Pianificazione (Intelligence).", "isCorrect": false, "rationale": "Questa è una fase sicura, fatta al riparo prima di partire." },
+                        { "text": "L'Azione sull'Obiettivo (Recupero).", "isCorrect": false, "rationale": "Questa fase è rapida; il pericolo maggiore viene dopo." },
+                        { "text": "L'Infiltrazione (Andata).", "isCorrect": false, "rationale": "L'attenzione è alta in questa fase, ma il vero rischio è quando ci si sente \"al sicuro\"." },
+                        { "text": "L'Esfiltrazione (Ritorno).", "isCorrect": true, "rationale": "L'eccesso di confidenza, la stanchezza e la possibilità di essere stati seguiti rendono il ritorno il momento più rischioso." }
+                    ]
+                },
+                {
+                    "question": "Qual è il team minimo ideale per una missione di approvvigionamento (RECON)?",
+                    "hint": "Quante persone servono per poter raccogliere materiale e guardarsi le spalle contemporaneamente?",
+                    "answerOptions": [
+                        { "text": "Una persona (si è più veloci e silenziosi).", "isCorrect": false, "rationale": "Andare da soli significa non avere nessuno a coprirti le spalle (sicurezza a 360&#176;)." },
+                        { "text": "Due persone (un operatore per il recupero, uno per la sicurezza).", "isCorrect": true, "rationale": "Questo è il minimo indispensabile per avere copertura e supporto reciproco." },
+                        { "text": "Cinque persone (un team numeroso per difendersi).", "isCorrect": false, "rationale": "Un gruppo numeroso è lento, rumoroso e attira l'attenzione, violando i principi del basso profilo." },
+                        { "text": "Non importa il numero, basta essere armati.", "isCorrect": false, "rationale": "La strategia e il numero sono più importanti dell'equipaggiamento." }
+                    ]
+                },
+                {
+                    "question": "Qual è la finestra temporale migliore per una missione RECON?",
+                    "hint": "Pensa a quando la luce non è né troppa (pieno giorno) né troppo poca (notte fonda).",
+                    "answerOptions": [
+                        { "text": "Mezzogiorno (massima visibilità).", "isCorrect": false, "rationale": "La massima visibilità significa anche essere massimamente visibili agli altri." },
+                        { "text": "Notte fonda (massima oscurità).", "isCorrect": false, "rationale": "Il buio pesto rende difficile muoversi e identificare pericoli (e si può essere visti da chi ha visori notturni)." },
+                        { "text": "Alba e crepuscolo (ore di transizione).", "isCorrect": true, "rationale": "La luce diffusa offre copertura visiva, confonde le ombre e permette di vedere abbastanza bene." },
+                        { "text": "Pomeriggio (quando tutti riposano).", "isCorrect": false, "rationale": "È un'assunzione pericolosa; le ore di piena luce sono rischiose." }
+                    ]
+                },
+                {
+                    "question": "Perché un estintore a polvere è considerato un utile strumento di difesa improvvisato?",
+                    "hint": "Pensa a cosa succede quando spruzzi la polvere in faccia a qualcuno in un corridoio.",
+                    "answerOptions": [
+                        { "text": "Perché può essere usato come un'arma da botta pesante.", "isCorrect": false, "rationale": "Sebbene sia pesante, il suo uso principale come arma è un altro." },
+                        { "text": "Perché può accecare e soffocare temporaneamente un intruso in un'area chiusa.", "isCorrect": true, "rationale": "La nuvola di polvere crea una barriera visiva e respiratoria, dando tempo per fuggire o reagire." },
+                        { "text": "Perché il rumore che fa spaventa gli aggressori.", "isCorrect": false, "rationale": "Il rumore è un effetto secondario, non il vantaggio tattico primario." },
+                        { "text": "Perché può essere usato per creare un diversivo incendiario.", "isCorrect": false, "rationale": "Serve a spegnere gli incendi, non a crearli." }
+                    ]
+                },
+                {
+                    "question": "Qual è l'obiettivo principale degli \"allarmi primitivi\" (es. lattine legate a un filo)?",
+                    "hint": "Cosa succede se un intruso inciampa in una pila di pentole al buio?",
+                    "answerOptions": [
+                        { "text": "Ferire o intrappolare l'intruso.", "isCorrect": false, "rationale": "Non sono progettati per infliggere danni, ma per avvisare." },
+                        { "text": "Generare rumore, creare ritardo e rompere la concentrazione dell'intruso.", "isCorrect": true, "rationale": "Un intruso sorpreso è un intruso vulnerabile; il rumore ti dà un preavviso." },
+                        { "text": "Segnalare la propria posizione ai soccorritori.", "isCorrect": false, "rationale": "Sono sistemi di allarme passivi per la difesa, non per la segnalazione." },
+                        { "text": "Sostituire un turno di guardia notturno.", "isCorrect": false, "rationale": "Sono un aiuto, ma non sostituiscono la vigilanza attiva." }
+                    ]
+                },
+                {
+                    "question": "Cosa si intende per \"Trigger di evacuazione\"?",
+                    "hint": "È una regola \"Se... allora...\" stabilita *prima* che l'emergenza accada.",
+                    "answerOptions": [
+                        { "text": "Una condizione predefinita e non negoziabile che innesca la decisione di andarsene.", "isCorrect": true, "rationale": "Esatto, serve a eliminare l'indecisione sotto stress (es. \"se il fuoco arriva all'edificio accanto, ce ne andiamo\")." },
+                        { "text": "L'arma che si porta con sé durante l'evacuazione.", "isCorrect": false, "rationale": "Si riferisce a un \"innesco\" decisionale, non a un oggetto fisico." },
+                        { "text": "La persona designata a dare l'allarme.", "isCorrect": false, "rationale": "È una condizione, non una persona." },
+                        { "text": "Il percorso di fuga segreto pianificato.", "isCorrect": false, "rationale": "Il trigger è la *causa* dell'evacuazione, non il percorso." }
+                    ]
+                }
+            ];
+
+
+            // --- Elementi DOM ---
+            const quizContainer = document.getElementById('quiz-container');
+            const startScreen = document.getElementById('start-screen');
+            const questionScreen = document.getElementById('question-screen');
+            const resultScreen = document.getElementById('result-screen');
+
+            const startButton = document.getElementById('start-button');
+            const nextButton = document.getElementById('next-button');
+            const restartButton = document.getElementById('restart-button');
+
+            const questionCounter = document.getElementById('question-counter');
+            const questionText = document.getElementById('question-text');
+            const answerButtonsContainer = document.getElementById('answer-buttons');
+            const feedbackText = document.getElementById('feedback-text');
+
+            const scoreText = document.getElementById('score-text');
+            const resultSummary = document.getElementById('result-summary');
+
+            // --- Stato del Quiz ---
+            let currentQuestionIndex = 0;
+            let score = 0;
+
+            // --- Event Listeners ---
+            startButton.addEventListener('click', startGame);
+            nextButton.addEventListener('click', nextQuestion);
+            restartButton.addEventListener('click', startGame);
+
+            // --- Funzioni Logiche ---
+
+            function startGame() {
+                currentQuestionIndex = 0;
+                score = 0;
+                resultScreen.classList.add('hidden');
+                startScreen.classList.add('hidden');
+                questionScreen.classList.remove('hidden');
+                nextButton.classList.add('hidden');
+                feedbackText.classList.add('hidden');
+                showQuestion();
+            }
+
+            function showQuestion() {
+                resetState();
+                const question = questions[currentQuestionIndex];
+                questionCounter.textContent = `Domanda ${currentQuestionIndex + 1} / ${questions.length}`;
+                questionText.textContent = question.question;
+
+                question.answerOptions.forEach(answer => {
+                    const button = document.createElement('button');
+                    button.textContent = answer.text;
+                    button.classList.add('btn');
+                    button.addEventListener('click', () => selectAnswer(button, answer), { once: true });
+                    answerButtonsContainer.appendChild(button);
+                });
+            }
+
+            function resetState() {
+                nextButton.classList.add('hidden');
+                feedbackText.classList.add('hidden');
+                while (answerButtonsContainer.firstChild) {
+                    answerButtonsContainer.removeChild(answerButtonsContainer.firstChild);
+                }
+            }
+
+            function selectAnswer(button, answer) {
+                // Disabilita tutti i pulsanti
+                Array.from(answerButtonsContainer.children).forEach(btn => {
+                    btn.disabled = true;
+                    // Mostra la risposta corretta anche se si sbaglia
+                    const correspondingAnswer = questions[currentQuestionIndex].answerOptions.find(opt => opt.text === btn.textContent);
+                    if (correspondingAnswer.isCorrect) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                // Controlla la risposta
+                if (answer.isCorrect) {
+                    score++;
+                    button.classList.add('correct');
+                } else {
+                    button.classList.add('wrong');
+                }
+
+                // Mostra feedback
+                feedbackText.textContent = answer.rationale;
+                feedbackText.classList.remove('hidden');
+
+                // Mostra pulsante "Prossima"
+                nextButton.classList.remove('hidden');
+            }
+
+            function nextQuestion() {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }
+
+            function showResults() {
+                questionScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+
+                const percentage = Math.round((score / questions.length) * 100);
+                scoreText.textContent = `${score} / ${questions.length} (${percentage}%)`;
+
+                let summary = "";
+                if (percentage < 30) {
+                    summary = "Risultato: Recluta. C'è ancora molta strada da fare. Ripassa i protocolli sul blog!";
+                } else if (percentage < 60) {
+                    summary = "Risultato: Operatore. Hai una buona base, ma la disciplina richiede pratica costante.";
+                } else if (percentage < 90) {
+                    summary = "Risultato: Veterano. Conosci bene le procedure. La tua preparazione è solida.";
+                } else {
+                    summary = "Risultato: Spirito Indomito. Preparazione eccellente. Sei pronto ad affrontare l'incertezza.";
+                }
+                resultSummary.textContent = summary;
+            }
+
+        });
+    </script>
+
+
+<style>
+  .si-privacy-footer { max-width: 760px; margin: 20px auto 12px; text-align: center; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 13px; color: #94a3b8; }
+  .si-privacy-link { background: none; border: none; color: #60a5fa; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+  .si-privacy-backdrop { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .si-privacy-backdrop.open { display: flex; }
+  .si-privacy-box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 22px; color: #cbd5e1; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.55; text-align: left; }
+  .si-privacy-box h3 { color: #93c5fd; margin: 0 0 10px; font-size: 18px; }
+  .si-privacy-box h4 { color: #f1f5f9; margin: 14px 0 4px; font-size: 14px; }
+  .si-privacy-box ul { margin: 4px 0 8px; padding-left: 20px; }
+  .si-privacy-box li { margin-bottom: 4px; }
+  .si-privacy-close { margin-top: 14px; padding: 8px 18px; border-radius: 8px; border: none; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+</style>
+<footer class="si-privacy-footer">
+  <span>Nessun cookie • Nessun dato salvato • </span>
+  <button type="button" class="si-privacy-link" onclick="document.getElementById('siPrivacyModal').classList.add('open')">Privacy &amp; Note Legali</button>
+</footer>
+<div id="siPrivacyModal" class="si-privacy-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="si-privacy-box">
+    <h3>Privacy Policy &amp; Note Legali</h3>
+    <p><strong>Titolare del trattamento:</strong> Michele Rosati (<span id="siPrivacyEmail"></span>)</p>
+    <h4>Dati trattati &amp; Cookie (Art. 13 GDPR)</h4>
+    <ul>
+      <li>Il quiz funziona al 100% in locale nel tuo browser: nessuna registrazione, nessun cookie, nessun <code>localStorage</code>, nessun tracker e nessuna chiamata a CDN esterni.</li>
+      <li>Ospitato su GitHub Pages (GitHub, Inc.), che può registrare log tecnici di connessione HTTPS per finalità di sicurezza.</li>
+    </ul>
+    <h4>Diritti (Artt. 15–22 GDPR)</h4>
+    <p>Puoi contattare il Titolare via email o proporre reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:underline;">Garante Privacy</a>.</p>
+    <h4>Disclaimer</h4>
+    <p>Quiz gratuito a mero scopo ricreativo e divulgativo: <strong>non costituisce un test psicologico o clinico né una guida professionale di sicurezza o sopravvivenza</strong>.</p>
+    <button type="button" class="si-privacy-close" onclick="document.getElementById('siPrivacyModal').classList.remove('open')">Chiudi</button>
+  </div>
+</div>
+<script>
+  (function () {
+    var e = ['info.michele.rosati', 'gmail.com'].join('@');
+    var el = document.getElementById('siPrivacyEmail');
+    if (el) el.innerHTML = '<a href="mailto:' + e + '" style="color:#93c5fd;text-decoration:underline;">' + e + '</a>';
+  })();
+</script>
+
+</body>
+</html>
+
+
+
+</div>
+<div class='post-bottom'>
